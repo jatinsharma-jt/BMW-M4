@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMW M4</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        #frameCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+        .content {
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+        }
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 4rem 6vw;
+        }
+
+        .hero-text {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        .hero-text h1 {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, #1e88e5 0%, #fff 50%, #1e88e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-text .sub {
+            font-size: clamp(0.9rem, 2vw, 1.3rem);
+            color: rgba(255,255,255,0.6);
+            margin-top: 1rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .info-panel {
+            max-width: 520px;
+        }
+        .info-panel.right { margin-left: auto; text-align: right; }
+        .info-panel.right .bmw-stripe { margin-left: auto; }
+        .info-panel .bmw-stripe {
+            width: 40px; height: 3px;
+            background: linear-gradient(90deg, #1e88e5, #64b5f6);
+            margin-bottom: 1.2rem;
+            border-radius: 2px;
+        }
+        .info-panel h2 {
+            font-size: clamp(1.6rem, 4vw, 2.8rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+        .info-panel h2 span {
+            background: linear-gradient(135deg, #1e88e5, #64b5f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .info-panel p {
+            color: rgba(255,255,255,0.65);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            font-weight: 300;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        /* Action buttons */
+        .action-btn {
+            display: inline-block;
+            margin-top: 1.2rem;
+            padding: 0.7rem 1.8rem;
+            border: 1px solid rgba(30,136,229,0.5);
+            border-radius: 50px;
+            color: #64b5f6;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            pointer-events: auto;
+            transition: all 0.3s;
+            backdrop-filter: blur(8px);
+            background: rgba(0,0,0,0.3);
+        }
+        .action-btn:hover {
+            background: rgba(30,136,229,0.2);
+            border-color: #1e88e5;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(30,136,229,0.3);
+        }
+        .info-panel.right .action-btn { margin-left: auto; }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem 3rem;
+            width: 100%;
+            max-width: 700px;
+        }
+        .spec-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            backdrop-filter: blur(8px);
+        }
+        .spec-value {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #1e88e5, #64b5f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .spec-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .feature-row {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            max-width: 800px;
+        }
+        .feature-card {
+            flex: 1 1 200px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 1.5rem;
+            pointer-events: auto;
+            transition: border-color 0.3s, background 0.3s;
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .feature-card:hover {
+            border-color: rgba(30,136,229,0.3);
+            background: rgba(30,136,229,0.06);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 20px rgba(30,136,229,0.15);
+        }
+        .feature-card h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64b5f6;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .feature-card p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+        .feature-card .card-link {
+            display: inline-block;
+            margin-top: 0.6rem;
+            font-size: 0.7rem;
+            color: #1e88e5;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+
+        .cta-block {
+            text-align: center;
+            max-width: 600px;
+        }
+        .cta-primary {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 3rem;
+            border: 2px solid rgba(30,136,229,0.6);
+            border-radius: 50px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            pointer-events: auto;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #1e88e5, #1565c0);
+            backdrop-filter: blur(8px);
+        }
+        .cta-primary:hover {
+            background: linear-gradient(135deg, #42a5f5, #1e88e5);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 30px rgba(30,136,229,0.4);
+        }
+
+        #progressBar {
+            position: fixed; top: 0; left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #1e88e5, #64b5f6);
+            z-index: 100; width: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="progressBar"></div>
+    <canvas id="frameCanvas"></canvas>
+
+    <div class="content">
+        <section id="hero">
+            <div class="hero-text">
+                <h1>BMW M4</h1>
+                <div class="sub">The Ultimate Driving Machine</div>
+            </div>
+        </section>
+
+        <section id="power">
+            <div class="info-panel">
+                <div class="bmw-stripe"></div>
+                <h2><span>S58</span> Twin-Turbo Inline-6</h2>
+                <p>The most powerful 6-cylinder ever in a BMW production car. 3.0 liters, twin scroll turbos, 503 horsepower of relentless thrust. From idle to redline, it never stops pulling.</p>
+                <a href="https://shop.bmwusa.com/mperformanceparts/technical-and-tuning.html" target="_blank" class="action-btn">Shop M Performance Parts →</a>
+            </div>
+        </section>
+
+        <section id="specs">
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <div class="spec-value">503</div>
+                    <div class="spec-label">Horsepower</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">479</div>
+                    <div class="spec-label">lb-ft Torque</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">3.4s</div>
+                    <div class="spec-label">0–60 mph</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">190</div>
+                    <div class="spec-label">Top Speed mph</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="xdrive">
+            <div class="info-panel right">
+                <div class="bmw-stripe"></div>
+                <h2>M <span>xDrive</span></h2>
+                <p>Rear-biased all-wheel drive. 2WD mode for the purists. 4WD for when the road gets serious. 4WD Sport for when you get serious. Power where you need it, when you need it.</p>
+            </div>
+        </section>
+
+        <section id="chassis">
+            <div class="info-panel">
+                <div class="bmw-stripe"></div>
+                <h2>Carbon <span>Architecture</span></h2>
+                <p>CFRP roof cuts weight at the highest point. Lower center of gravity. Sharper turn-in. The M4 Competition weighs just 3,740 lbs — lighter than it has any right to be with this much power.</p>
+            </div>
+        </section>
+
+        <section id="tech">
+            <div style="width:100%; max-width:900px;">
+                <div class="feature-row">
+                    <a href="https://shop.bmwusa.com/mperformanceparts/technical-and-tuning.html" target="_blank" class="feature-card">
+                        <h4>Adaptive M Suspension</h4>
+                        <p>Three modes from comfortable daily to track-stiff. Damper control reacts in milliseconds.</p>
+                        <span class="card-link">Shop Suspension →</span>
+                    </a>
+                    <a href="https://shop.bmwusa.com/mperformanceparts.html" target="_blank" class="feature-card">
+                        <h4>M Carbon Seats</h4>
+                        <p>Race-bred buckets. Fixed back, carbon shell. You sit in it, not on it.</p>
+                        <span class="card-link">Shop Interior →</span>
+                    </a>
+                    <a href="https://shop.bmwusa.com/mperformanceparts/technical-and-tuning.html" target="_blank" class="feature-card">
+                        <h4>Ceramic Brakes</h4>
+                        <p>Gold calipers. Massive rotors. Fade-free lap after lap after lap.</p>
+                        <span class="card-link">Shop Brakes →</span>
+                    </a>
+                    <a href="https://shop.bmwusa.com/wheels-and-accessories/wheelandtiresets.html" target="_blank" class="feature-card">
+                        <h4>M Wheels</h4>
+                        <p>Forged. Lightweight. Designed for the M4. Multiple styles from the factory.</p>
+                        <span class="card-link">Shop Wheels →</span>
+                    </a>
+                    <a href="https://www.bmwusa.com/vehicles/m-models/m4-coupe.html" target="_blank" class="feature-card">
+                        <h4>iDrive 8</h4>
+                        <p>Curved display. Voice control. Wireless everything. Tech that works while you drive.</p>
+                        <span class="card-link">Explore iDrive →</span>
+                    </a>
+                    <a href="https://shop.bmwusa.com/mperformanceparts/technical-and-tuning.html" target="_blank" class="feature-card">
+                        <h4>Active M Differential</h4>
+                        <p>Electronically controlled. Variable lock. Maximum traction, any condition.</p>
+                        <span class="card-link">Shop Drivetrain →</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="sound">
+            <div class="info-panel right">
+                <div class="bmw-stripe"></div>
+                <h2>M <span>Exhaust</span></h2>
+                <p>The S58 doesn't just move you — it announces you. Titanium exhaust valves open on demand. Cold start growl. High-rpm howl. Pops and crackles on overrun. It's not loud. It's articulate.</p>
+                <a href="https://www.getbmwparts.com/c-exhausts-83" target="_blank" class="action-btn">Shop M Exhaust →</a>
+            </div>
+        </section>
+
+        <section id="cta">
+            <div class="cta-block">
+                <div class="bmw-stripe" style="margin:0 auto 1.2rem;"></div>
+                <h2 style="font-size:clamp(1.6rem,4vw,2.5rem); font-weight:800; line-height:1.1;"><span>BMW M4 CS</span></h2>
+                <p style="color:rgba(255,255,255,0.5); margin-top:1rem; font-size:0.95rem;">543 hp. Titanium exhaust. Carbon everything. The M4 CS takes it to the next level.</p>
+                <a href="https://www.bmw.in/en/all-models/m-series/bmw-4-series-m-models/bmw-m4-coupe.html#tabs-3bb6524ab9-item-38b9948aba-tab" target="_blank" class="cta-primary">Explore the M4 CS →</a>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script>
+        const cvs = document.getElementById('frameCanvas');
+        const ctx = cvs.getContext('2d');
+        const FRAME_START = 104;
+        const FRAME_END = 464;
+        const TOTAL_FRAMES = FRAME_END - FRAME_START + 1;
+
+        function resizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const imageCache = new Map();
+        let currentFrame = -1;
+
+        function loadFrame(num) {
+            return new Promise(resolve => {
+                if (imageCache.has(num)) { resolve(imageCache.get(num)); return; }
+                const img = new Image();
+                img.src = 'frames/frame_' + String(num).padStart(4, '0') + '.jpg';
+                img.onload = () => { imageCache.set(num, img); resolve(img); };
+                img.onerror = () => resolve(null);
+            });
+        }
+
+        function drawFrame(img) {
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+            if (!img) return;
+            const cA = cvs.width / cvs.height, iA = img.naturalWidth / img.naturalHeight;
+            let dw, dh, dx, dy;
+            if (iA > cA) { dw = cvs.width; dh = cvs.width / iA; dx = 0; dy = (cvs.height - dh) / 2; }
+            else { dh = cvs.height; dw = cvs.height * iA; dx = (cvs.width - dw) / 2; dy = 0; }
+            ctx.drawImage(img, dx, dy, dw, dh);
+        }
+
+        async function showFrame(num) {
+            if (num === currentFrame) return;
+            currentFrame = num;
+            const img = await loadFrame(num);
+            if (currentFrame === num && img) drawFrame(img);
+        }
+
+        function preloadBatch(start, count) {
+            for (let i = start; i < Math.min(start + count, FRAME_END + 1); i++) {
+                if (!imageCache.has(i)) loadFrame(i);
+            }
+        }
+
+        let videoProgress = 0, targetProgress = 0;
+
+        window.addEventListener('scroll', () => {
+            const maxS = document.documentElement.scrollHeight - window.innerHeight;
+            targetProgress = Math.min(1, Math.max(0, window.scrollY / maxS));
+            document.getElementById('progressBar').style.width = (window.scrollY / maxS * 100) + '%';
+        }, { passive: true });
+
+        preloadBatch(FRAME_START, 30);
+        showFrame(FRAME_START);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            videoProgress += (targetProgress - videoProgress) * 0.08;
+            const actualFrame = Math.round(FRAME_START + videoProgress * (TOTAL_FRAMES - 1));
+            const tf = Math.max(FRAME_START, Math.min(FRAME_END, actualFrame));
+            if (tf !== currentFrame) { showFrame(tf); preloadBatch(tf, 15); }
+        }
+        animate();
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.to('.hero-text', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.3 });
+
+        gsap.utils.toArray('.info-panel').forEach(panel => {
+            gsap.to(panel, {
+                scrollTrigger: { trigger: panel.closest('section'), start: 'top 70%' },
+                opacity: 1, y: 0, duration: 0.6, ease: 'power2.out'
+            });
+        });
+
+        gsap.utils.toArray('.spec-item').forEach((item, i) => {
+            gsap.to(item, {
+                scrollTrigger: { trigger: item, start: 'top 85%' },
+                opacity: 1, y: 0, duration: 0.5, delay: i * 0.08, ease: 'power2.out'
+            });
+        });
+
+        gsap.utils.toArray('.feature-card').forEach((card, i) => {
+            gsap.to(card, {
+                scrollTrigger: { trigger: card, start: 'top 85%' },
+                opacity: 1, y: 0, duration: 0.5, delay: i * 0.06, ease: 'power2.out'
+            });
+        });
+
+        gsap.to('.cta-primary', {
+            scrollTrigger: { trigger: '.cta-primary', start: 'top 90%' },
+            opacity: 1, y: 0, duration: 0.6, ease: 'power2.out'
+        });
+    </script>
+</body>
+</html>
